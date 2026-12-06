@@ -374,7 +374,7 @@ export function CatalogueClient({
   };
 
   return (
-    <div className="w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-14 py-8 pb-24 lg:pb-14">
+    <div className="w-full max-w-[1160px] mx-auto px-4 sm:px-6 lg:px-8 py-8 pb-24 lg:pb-14">
       {/* Breadcrumb & Page Header */}
       <div className="flex items-center gap-1.5 text-sm text-slate-500 mb-3">
         <Link href="/" className="hover:text-[#00A8C6]">

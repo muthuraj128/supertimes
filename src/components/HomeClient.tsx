@@ -145,7 +145,7 @@ export function HomeClient({ watches }: { watches: Watch[] }) {
           {HERO_SLIDES.map((slide) => (
             <div
               key={slide.brand}
-              className={`relative w-full shrink-0 h-[400px] sm:h-[480px] lg:h-[calc(100vh-140px)] lg:min-h-[500px] lg:max-h-[760px] ${slide.darkText
+              className={`relative w-full shrink-0 h-[360px] sm:h-[420px] lg:h-[470px] ${slide.darkText
                 ? "bg-gradient-to-r from-[#ECFAFD] via-white to-white"
                 : "bg-[#071018]"
                 }`}
@@ -170,7 +170,7 @@ export function HomeClient({ watches }: { watches: Watch[] }) {
 
               {/* Slide Overlay Content */}
               <div className="absolute inset-0 flex items-center">
-                <div className="w-full max-w-[1600px] mx-auto px-6 sm:px-10 lg:px-14">
+                <div className="w-full max-w-[1160px] mx-auto px-14 sm:px-16 lg:px-16">
                   <div className="max-w-2xl">
                     <span
                       className={`inline-block font-brand text-xs sm:text-sm font-extrabold uppercase tracking-[0.2em] px-4 py-1.5 rounded-full mb-4 ${slide.darkText
@@ -261,7 +261,7 @@ export function HomeClient({ watches }: { watches: Watch[] }) {
       </section>
 
       {/* 2. CATEGORIES GRID */}
-      <section className="w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-14 py-10">
+      <section className="w-full max-w-[1160px] mx-auto px-4 sm:px-6 lg:px-8 py-10">
         <div className="flex items-end justify-between mb-6">
           <div>
             <h2 className="font-display text-2xl sm:text-3xl font-extrabold uppercase tracking-tight text-slate-950">
@@ -317,7 +317,7 @@ export function HomeClient({ watches }: { watches: Watch[] }) {
       </div>
 
       {/* 5. TRENDING WATCHES GRID */}
-      <section className="w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-14 py-12">
+      <section className="w-full max-w-[1160px] mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="flex items-end justify-between mb-6">
           <div>
             <h2 className="font-display text-2xl sm:text-3xl font-extrabold uppercase tracking-tight text-slate-950">
@@ -342,7 +342,7 @@ export function HomeClient({ watches }: { watches: Watch[] }) {
 
       {/* 5. FEATURED SPOTLIGHT CAROUSEL */}
       {currentSpotlight && (
-        <section className="w-full max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-10 py-8">
+        <section className="w-full max-w-[1160px] mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <div className="relative bg-white rounded-3xl border border-slate-200 p-6 sm:p-10 lg:p-12 flex flex-col md:flex-row items-center gap-8 lg:gap-12 shadow-sm">
             <button
               type="button"
@@ -425,7 +425,7 @@ export function HomeClient({ watches }: { watches: Watch[] }) {
       )}
 
       {/* 8. SHOP YOUR VIBE */}
-      <section className="w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-14 py-12">
+      <section className="w-full max-w-[1160px] mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="mb-6">
           <h2 className="font-display text-2xl sm:text-3xl font-extrabold uppercase tracking-tight text-slate-950">
             Shop Your Vibe
@@ -457,7 +457,7 @@ export function HomeClient({ watches }: { watches: Watch[] }) {
       </section>
 
       {/* 9. WHY SUPERTIMES TRUST STRIP */}
-      <section className="w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-14 pt-2 pb-6">
+      <section className="w-full max-w-[1160px] mx-auto px-4 sm:px-6 lg:px-8 pt-2 pb-6">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 rounded-3xl bg-[#ECFAFD] border border-cyan-200/80 p-6 sm:p-8">
           <div className="flex items-start gap-4">
             <div className="w-12 h-12 rounded-2xl bg-white text-[#00A8C6] border border-cyan-100 flex items-center justify-center shrink-0 shadow-xs">

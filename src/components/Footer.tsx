@@ -14,7 +14,7 @@ export function Footer() {
   return (
     <>
       <footer className="bg-[#0B1117] text-slate-300 mt-16 border-t border-slate-800">
-        <div className="w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-14 py-14 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10">
+        <div className="w-full max-w-[1160px] mx-auto px-4 sm:px-6 lg:px-8 py-14 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10">
           <div>
             <div className="mb-4">
               <SuperTimesLogo
@@ -106,7 +106,7 @@ export function Footer() {
         </div>
 
         <div className="border-t border-slate-800/90">
-          <div className="w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-14 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-sm text-slate-500">
+          <div className="w-full max-w-[1160px] mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-sm text-slate-500">
             <p>
               © {new Date().getFullYear()} {settings.shop_name}. Authorized Retailer for Titan, Sonata &amp; Fastrack.
             </p>

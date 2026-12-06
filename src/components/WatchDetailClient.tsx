@@ -72,7 +72,7 @@ export function WatchDetailClient({
   };
 
   return (
-    <div className="w-full max-w-[1520px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-14 py-7 pb-28 lg:pb-14">
+    <div className="w-full max-w-[1160px] mx-auto px-4 sm:px-6 lg:px-8 py-7 pb-28 lg:pb-14">
       {/* Breadcrumb */}
       <div className="flex items-center gap-1.5 text-sm text-slate-500 mb-5 overflow-x-auto no-scrollbar whitespace-nowrap">
         <Link href="/" className="hover:text-[#00A8C6]">
