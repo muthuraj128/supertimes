@@ -145,7 +145,7 @@ export function HomeClient({ watches }: { watches: Watch[] }) {
           {HERO_SLIDES.map((slide) => (
             <div
               key={slide.brand}
-              className={`relative w-full shrink-0 h-[400px] sm:h-[480px] lg:h-[calc(100vh-108px)] lg:min-h-[500px] lg:max-h-[760px] ${slide.darkText
+              className={`relative w-full shrink-0 h-[400px] sm:h-[480px] lg:h-[calc(100vh-140px)] lg:min-h-[500px] lg:max-h-[760px] ${slide.darkText
                 ? "bg-gradient-to-r from-[#ECFAFD] via-white to-white"
                 : "bg-[#071018]"
                 }`}

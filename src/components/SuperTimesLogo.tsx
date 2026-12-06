@@ -12,7 +12,7 @@ export function SuperTimesLogo({
   dark?: boolean;
 }) {
   return (
-    <span className="inline-flex items-center gap-2 select-none">
+    <span className="inline-flex items-center gap-3 select-none">
       {/* Watch-silhouette mark matching user's uploaded brand logo */}
       <svg
         width={size}
@@ -75,12 +75,17 @@ export function SuperTimesLogo({
       </svg>
 
       {showWordmark && (
-        <span
-          className={`font-brand text-lg sm:text-xl font-extrabold tracking-wider uppercase leading-none ${
-            dark ? "text-white" : "text-neutral-950"
-          }`}
-        >
-          {shopName}
+        <span className="flex flex-col leading-none">
+          <span
+            className={`font-brand text-lg sm:text-xl font-extrabold tracking-wider uppercase ${
+              dark ? "text-white" : "text-neutral-950"
+            }`}
+          >
+            {shopName}
+          </span>
+          <span className="text-[11px] font-semibold tracking-[0.18em] uppercase text-[#00A8C6] mt-0.5">
+            Watch Boutique
+          </span>
         </span>
       )}
     </span>
