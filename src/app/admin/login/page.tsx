@@ -3,16 +3,13 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, KeyRound, Lock, Mail } from "lucide-react";
+import { ArrowLeft, KeyRound } from "lucide-react";
 import { SuperTimesLogo } from "@/components/SuperTimesLogo";
 
 export default function AdminLoginPage() {
   const router = useRouter();
-  const [mode, setMode] = useState<"passcode" | "supabase">("passcode");
   const [storageMode, setStorageMode] = useState<"local" | "supabase">("local");
   const [passcode, setPasscode] = useState("");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -41,11 +38,7 @@ export default function AdminLoginPage() {
       const res = await fetch("/api/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(
-          mode === "passcode"
-            ? { mode: "passcode", passcode }
-            : { mode: "supabase", email, password }
-        ),
+        body: JSON.stringify({ mode: "passcode", passcode }),
       });
       const data = (await res.json()) as { error?: string };
       if (!res.ok) {
@@ -89,87 +82,23 @@ export default function AdminLoginPage() {
           </p>
         </div>
 
-        {storageMode === "supabase" && (
-          <div className="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-xl mt-5">
-            <button
-              type="button"
-              onClick={() => setMode("passcode")}
-              className={`py-2.5 rounded-lg text-xs sm:text-sm font-bold transition-colors ${
-                mode === "passcode"
-                  ? "bg-white text-slate-950 shadow-xs"
-                  : "text-slate-600"
-              }`}
-            >
-              Admin Passcode
-            </button>
-            <button
-              type="button"
-              onClick={() => setMode("supabase")}
-              className={`py-2.5 rounded-lg text-xs sm:text-sm font-bold transition-colors ${
-                mode === "supabase"
-                  ? "bg-white text-slate-950 shadow-xs"
-                  : "text-slate-600"
-              }`}
-            >
-              Supabase Auth
-            </button>
-          </div>
-        )}
-
         <form onSubmit={handleSubmit} className="mt-6 space-y-4">
-          {mode === "passcode" ? (
-            <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
-                Admin Passcode
-              </label>
-              <div className="relative">
-                <KeyRound className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                <input
-                  type="password"
-                  required
-                  value={passcode}
-                  onChange={(e) => setPasscode(e.target.value)}
-                  placeholder="Enter admin passcode"
-                  className="w-full pl-10 pr-4 py-3 text-sm sm:text-base border border-slate-300 rounded-xl outline-none focus:border-[#00A8C6]"
-                />
-              </div>
+          <div>
+            <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
+              Admin Passcode
+            </label>
+            <div className="relative">
+              <KeyRound className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <input
+                type="password"
+                required
+                value={passcode}
+                onChange={(e) => setPasscode(e.target.value)}
+                placeholder="Enter admin passcode"
+                className="w-full pl-10 pr-4 py-3 text-sm sm:text-base border border-slate-300 rounded-xl outline-none focus:border-[#00A8C6]"
+              />
             </div>
-          ) : (
-            <>
-              <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
-                  Admin Email
-                </label>
-                <div className="relative">
-                  <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                  <input
-                    type="email"
-                    required
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="owner@supertimes.in"
-                    className="w-full pl-10 pr-4 py-3 text-sm sm:text-base border border-slate-300 rounded-xl outline-none focus:border-[#00A8C6]"
-                  />
-                </div>
-              </div>
-              <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
-                  Password
-                </label>
-                <div className="relative">
-                  <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                  <input
-                    type="password"
-                    required
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder="••••••••"
-                    className="w-full pl-10 pr-4 py-3 text-sm sm:text-base border border-slate-300 rounded-xl outline-none focus:border-[#00A8C6]"
-                  />
-                </div>
-              </div>
-            </>
-          )}
+          </div>
 
           {error && (
             <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-sm font-semibold text-red-700">
