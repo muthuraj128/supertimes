@@ -133,10 +133,6 @@ export default function AdminLoginPage() {
                   className="w-full pl-10 pr-4 py-3 text-sm sm:text-base border border-slate-300 rounded-xl outline-none focus:border-[#00A8C6]"
                 />
               </div>
-              <p className="text-xs text-slate-400 mt-2">
-                Default passcode:{" "}
-                <code className="font-mono text-slate-600">supertimes2026</code>
-              </p>
             </div>
           ) : (
             <>
