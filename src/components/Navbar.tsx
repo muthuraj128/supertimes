@@ -121,41 +121,28 @@ export function Navbar() {
             </Link>
           </div>
 
-          {/* Desktop Navigation (Admin removed from public navbar) */}
-          <nav className="hidden lg:flex items-center gap-8 xl:gap-10 text-base font-semibold text-slate-800">
-            <Link href="/" className="hover:text-[#00A8C6] transition-colors">
+          {/* Desktop Navigation (dynamically driven by Admin Brands) */}
+          <nav className="hidden lg:flex items-center gap-6 xl:gap-8 text-base font-semibold text-slate-800 whitespace-nowrap overflow-x-auto no-scrollbar">
+            <Link href="/" className="hover:text-[#00A8C6] transition-colors shrink-0">
               Home
             </Link>
             <Link
               href="/catalogue"
-              className="hover:text-[#00A8C6] transition-colors"
+              className="hover:text-[#00A8C6] transition-colors shrink-0"
             >
               Catalogue
             </Link>
-            <Link
-              href="/catalogue?brand=Titan"
-              className="hover:text-[#00A8C6] transition-colors"
-            >
-              Titan
-            </Link>
-            <Link
-              href="/catalogue?brand=Sonata"
-              className="hover:text-[#00A8C6] transition-colors"
-            >
-              Sonata
-            </Link>
-            <Link
-              href="/catalogue?brand=Fastrack"
-              className="hover:text-[#00A8C6] transition-colors"
-            >
-              Fastrack
-            </Link>
-            <Link
-              href="/catalogue?category=Smart"
-              className="hover:text-[#00A8C6] transition-colors"
-            >
-              Smart Watches
-            </Link>
+            {settings.brands
+              .filter((b) => b.showInNav !== false)
+              .map((b) => (
+                <Link
+                  key={b.name}
+                  href={`/catalogue?brand=${encodeURIComponent(b.name)}`}
+                  className="hover:text-[#00A8C6] transition-colors shrink-0"
+                >
+                  {b.name}
+                </Link>
+              ))}
           </nav>
 
           {/* Action Icons */}
@@ -232,22 +219,22 @@ export function Navbar() {
                 <p className="text-xs font-bold uppercase tracking-wider text-slate-400 px-3 mb-2">
                   Shop By Brand
                 </p>
-                {[
-                  { label: "All Watches", href: "/catalogue" },
-                  { label: "Titan Collection", href: "/catalogue?brand=Titan" },
-                  { label: "Sonata Collection", href: "/catalogue?brand=Sonata" },
-                  {
-                    label: "Fastrack Collection",
-                    href: "/catalogue?brand=Fastrack",
-                  },
-                ].map((item) => (
+                <Link
+                  href="/catalogue"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="flex items-center justify-between px-3 py-3 rounded-xl text-base font-semibold text-slate-900 hover:bg-cyan-50 hover:text-[#0284A8]"
+                >
+                  All Watches
+                  <ArrowRight className="w-4 h-4 text-slate-400" />
+                </Link>
+                {settings.brands.map((b) => (
                   <Link
-                    key={item.href}
-                    href={item.href}
+                    key={b.name}
+                    href={`/catalogue?brand=${encodeURIComponent(b.name)}`}
                     onClick={() => setMobileMenuOpen(false)}
                     className="flex items-center justify-between px-3 py-3 rounded-xl text-base font-semibold text-slate-900 hover:bg-cyan-50 hover:text-[#0284A8]"
                   >
-                    {item.label}
+                    {b.name} Collection
                     <ArrowRight className="w-4 h-4 text-slate-400" />
                   </Link>
                 ))}
@@ -255,25 +242,14 @@ export function Navbar() {
                 <p className="text-xs font-bold uppercase tracking-wider text-slate-400 px-3 pt-4 mb-2">
                   Categories
                 </p>
-                {[
-                  { label: "Analog Watches", href: "/catalogue?category=Analog" },
-                  { label: "Smart Watches", href: "/catalogue?category=Smart" },
-                  {
-                    label: "Chronographs",
-                    href: "/catalogue?category=Chronograph",
-                  },
-                  {
-                    label: "Digital Watches",
-                    href: "/catalogue?category=Digital",
-                  },
-                ].map((item) => (
+                {settings.categories.map((c) => (
                   <Link
-                    key={item.href}
-                    href={item.href}
+                    key={c.name}
+                    href={`/catalogue?category=${encodeURIComponent(c.name)}`}
                     onClick={() => setMobileMenuOpen(false)}
                     className="flex items-center justify-between px-3 py-2.5 rounded-xl text-base font-medium text-slate-700 hover:bg-slate-100"
                   >
-                    {item.label}
+                    {c.name} Watches
                   </Link>
                 ))}
               </div>

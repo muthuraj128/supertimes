@@ -12,7 +12,9 @@ import {
   X,
 } from "lucide-react";
 import { WatchCard } from "@/components/WatchCard";
-import type { Watch } from "@/types/watch";
+import { useStore } from "@/context/StoreContext";
+import { DEFAULT_SETTINGS } from "@/lib/seed-data";
+import type { PriceRangeConfig, Watch } from "@/types/watch";
 
 interface InitialFilters {
   brand: string;
@@ -22,26 +24,6 @@ interface InitialFilters {
   search: string;
   sort: string;
 }
-
-const BRANDS = ["All", "Titan", "Sonata", "Fastrack"] as const;
-const CATEGORIES = ["All", "Analog", "Smart", "Chronograph", "Digital"] as const;
-const GENDERS = ["All", "Guys", "Girls", "Unisex"] as const;
-const VIBES = [
-  "All",
-  "Elevated Casual",
-  "Adventure",
-  "Minimalist",
-  "Festive",
-  "Sport",
-] as const;
-
-const PRICE_RANGES = [
-  { id: "all", label: "All Prices", min: 0, max: Infinity },
-  { id: "u1500", label: "Under ₹1,500", min: 0, max: 1500 },
-  { id: "1500_3500", label: "₹1,500 – ₹3,500", min: 1500, max: 3500 },
-  { id: "3500_7000", label: "₹3,500 – ₹7,000", min: 3500, max: 7000 },
-  { id: "7000plus", label: "₹7,000+", min: 7000, max: Infinity },
-] as const;
 
 const SORT_OPTIONS = [
   { id: "featured", label: "Featured" },
@@ -53,6 +35,11 @@ const SORT_OPTIONS = [
 ] as const;
 
 interface FilterPanelProps {
+  brands: string[];
+  categories: string[];
+  genders: string[];
+  vibes: string[];
+  priceRanges: PriceRangeConfig[];
   brand: string;
   setBrand: (val: string) => void;
   category: string;
@@ -70,6 +57,11 @@ interface FilterPanelProps {
 }
 
 function FilterPanel({
+  brands,
+  categories,
+  genders,
+  vibes,
+  priceRanges,
   brand,
   setBrand,
   category,
@@ -93,7 +85,7 @@ function FilterPanel({
           Brand
         </h3>
         <div className="space-y-1.5">
-          {BRANDS.map((b) => (
+          {["All", ...brands].map((b) => (
             <button
               key={b}
               type="button"
@@ -117,7 +109,7 @@ function FilterPanel({
           Category
         </h3>
         <div className="flex flex-wrap gap-2">
-          {CATEGORIES.map((c) => (
+          {["All", ...categories].map((c) => (
             <button
               key={c}
               type="button"
@@ -134,13 +126,13 @@ function FilterPanel({
         </div>
       </div>
 
-      {/* Gender */}
+      {/* Style / Wearer */}
       <div>
         <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-900 mb-2.5">
-          Wearer
+          Wearer / Style
         </h3>
         <div className="flex flex-wrap gap-2">
-          {GENDERS.map((g) => (
+          {["All", ...genders].map((g) => (
             <button
               key={g}
               type="button"
@@ -163,7 +155,19 @@ function FilterPanel({
           Price Range
         </h3>
         <div className="space-y-1.5">
-          {PRICE_RANGES.map((r) => (
+          <button
+            type="button"
+            onClick={() => setPriceRangeId("all")}
+            className={`w-full flex items-center justify-between px-3.5 py-2 rounded-xl text-sm font-medium transition-colors ${
+              priceRangeId === "all"
+                ? "bg-[#ECFAFD] text-[#0284A8] font-bold"
+                : "text-slate-700 hover:bg-slate-100"
+            }`}
+          >
+            <span>All Prices</span>
+            {priceRangeId === "all" && <Check className="w-4 h-4" />}
+          </button>
+          {priceRanges.map((r) => (
             <button
               key={r.id}
               type="button"
@@ -184,10 +188,10 @@ function FilterPanel({
       {/* Vibe */}
       <div>
         <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-900 mb-2.5">
-          Style / Vibe
+          Vibe
         </h3>
         <div className="flex flex-wrap gap-2">
-          {VIBES.map((v) => (
+          {["All", ...vibes].map((v) => (
             <button
               key={v}
               type="button"
@@ -236,6 +240,48 @@ export function CatalogueClient({
   watches: Watch[];
   initialFilters: InitialFilters;
 }) {
+  const { settings } = useStore();
+
+  const brandNames = useMemo(
+    () =>
+      (settings.brands?.length ? settings.brands : DEFAULT_SETTINGS.brands).map(
+        (b) => b.name
+      ),
+    [settings.brands]
+  );
+
+  const categoryNames = useMemo(
+    () =>
+      (
+        settings.categories?.length
+          ? settings.categories
+          : DEFAULT_SETTINGS.categories
+      ).map((c) => c.name),
+    [settings.categories]
+  );
+
+  const genderNames = useMemo(
+    () =>
+      settings.genders?.length ? settings.genders : DEFAULT_SETTINGS.genders,
+    [settings.genders]
+  );
+
+  const vibeNames = useMemo(
+    () =>
+      (settings.vibes?.length ? settings.vibes : DEFAULT_SETTINGS.vibes).map(
+        (v) => v.name
+      ),
+    [settings.vibes]
+  );
+
+  const priceRanges = useMemo(
+    () =>
+      settings.price_ranges?.length
+        ? settings.price_ranges
+        : DEFAULT_SETTINGS.price_ranges,
+    [settings.price_ranges]
+  );
+
   const [brand, setBrand] = useState(initialFilters.brand || "All");
   const [category, setCategory] = useState(initialFilters.category || "All");
   const [gender, setGender] = useState(initialFilters.gender || "All");
@@ -249,8 +295,7 @@ export function CatalogueClient({
   const [mobileSortOpen, setMobileSortOpen] = useState(false);
 
   const filtered = useMemo(() => {
-    const range =
-      PRICE_RANGES.find((r) => r.id === priceRangeId) ?? PRICE_RANGES[0];
+    const activeRange = priceRanges.find((r) => r.id === priceRangeId);
 
     const list = watches.filter((w) => {
       if (brand !== "All" && w.brand.toLowerCase() !== brand.toLowerCase()) {
@@ -271,8 +316,10 @@ export function CatalogueClient({
       if (inStockOnly && !w.in_stock) {
         return false;
       }
-      if (w.price < range.min || w.price > range.max) {
-        return false;
+      if (activeRange) {
+        const min = activeRange.min ?? 0;
+        const max = activeRange.max ?? Infinity;
+        if (w.price < min || w.price > max) return false;
       }
       if (search.trim()) {
         const q = search.trim().toLowerCase();
@@ -324,7 +371,18 @@ export function CatalogueClient({
     }
 
     return sorted;
-  }, [watches, brand, category, gender, vibe, search, priceRangeId, inStockOnly, sort]);
+  }, [
+    watches,
+    brand,
+    category,
+    gender,
+    vibe,
+    search,
+    priceRangeId,
+    priceRanges,
+    inStockOnly,
+    sort,
+  ]);
 
   const resetFilters = () => {
     setBrand("All");
@@ -357,6 +415,11 @@ export function CatalogueClient({
       : "All Watches";
 
   const filterPanelProps: FilterPanelProps = {
+    brands: brandNames,
+    categories: categoryNames,
+    genders: genderNames,
+    vibes: vibeNames,
+    priceRanges,
     brand,
     setBrand,
     category,
@@ -392,8 +455,8 @@ export function CatalogueClient({
           <p className="text-sm sm:text-base text-slate-500 mt-1">
             Showing{" "}
             <span className="font-bold text-slate-900">{filtered.length}</span>{" "}
-            {filtered.length === 1 ? "timepiece" : "timepieces"} across Titan,
-            Sonata &amp; Fastrack
+            {filtered.length === 1 ? "timepiece" : "timepieces"} across{" "}
+            {brandNames.join(", ")}
           </p>
         </div>
 
@@ -425,9 +488,9 @@ export function CatalogueClient({
         </div>
       </div>
 
-      {/* Brand Quick-Switch Pills */}
+      {/* Brand & Category Quick-Switch Pills */}
       <div className="flex items-center gap-2.5 overflow-x-auto no-scrollbar py-5">
-        {BRANDS.map((b) => (
+        {["All", ...brandNames].map((b) => (
           <button
             key={b}
             type="button"
@@ -442,7 +505,7 @@ export function CatalogueClient({
           </button>
         ))}
         <span className="h-5 w-px bg-slate-200 mx-1 shrink-0" />
-        {CATEGORIES.filter((c) => c !== "All").map((c) => (
+        {categoryNames.map((c) => (
           <button
             key={c}
             type="button"

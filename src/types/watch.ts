@@ -1,15 +1,10 @@
-export type WatchBrand = "Titan" | "Sonata" | "Fastrack";
+export type WatchBrand = string;
 
-export type WatchCategory = "Analog" | "Smart" | "Digital" | "Chronograph";
+export type WatchCategory = string;
 
-export type WatchGender = "Guys" | "Girls" | "Unisex";
+export type WatchGender = string;
 
-export type WatchVibe =
-  | "Elevated Casual"
-  | "Adventure"
-  | "Minimalist"
-  | "Festive"
-  | "Sport";
+export type WatchVibe = string;
 
 export type WatchBadge = "Best Seller" | "New Arrival" | "Trending" | null;
 
@@ -47,6 +42,41 @@ export interface Watch {
 
 export type WatchInput = Omit<Watch, "id" | "created_at" | "updated_at">;
 
+export interface BrandConfig {
+  name: string;
+  logo?: string;
+  tagline?: string;
+  showInNav?: boolean;
+}
+
+export interface CategoryConfig {
+  name: string;
+  subtitle?: string;
+  image?: string;
+}
+
+export interface VibeConfig {
+  name: string;
+  image?: string;
+}
+
+export interface PriceRangeConfig {
+  id: string;
+  label: string;
+  min: number;
+  max: number | null;
+}
+
+export interface HeroSlideConfig {
+  brand: string;
+  headline: string;
+  tagline: string;
+  ctaLabel: string;
+  ctaHref: string;
+  image: string;
+  darkText?: boolean;
+}
+
 export interface StoreSettings {
   id: number;
   shop_name: string;
@@ -56,6 +86,12 @@ export interface StoreSettings {
   store_hours: string;
   promo_banner_text: string;
   marquee_text: string;
+  brands: BrandConfig[];
+  categories: CategoryConfig[];
+  vibes: VibeConfig[];
+  genders: string[];
+  price_ranges: PriceRangeConfig[];
+  hero_slides: HeroSlideConfig[];
   admin_passcode?: string;
   updated_at: string;
 }

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 80" width="240" height="80">
+  <g fill="#0F172A">
+    <!-- Classic Titan geometric emblem -->
+    <polygon points="36,16 56,16 46,34" />
+    <polygon points="36,64 56,64 46,46" />
+    <rect x="26" y="37" width="40" height="6" rx="2" fill="#00A8C6" />
+    <text x="82" y="50" font-family="system-ui, -apple-system, sans-serif" font-size="30" font-weight="800" letter-spacing="6">TITAN</text>
+  </g>
+</svg>

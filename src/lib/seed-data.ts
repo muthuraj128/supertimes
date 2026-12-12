@@ -11,6 +11,91 @@ export const DEFAULT_SETTINGS: StoreSettings = {
     "DISCOVER YOUR STYLE. EXPLORE OUR LATEST COLLECTIONS.  |  TITAN • SONATA • FASTRACK",
   marquee_text:
     "A WATCH FOR EVERY MOMENT  •  TITAN HERITAGE  •  SONATA EVERYDAY  •  FASTRACK EDGE  •  ORDER VIA WHATSAPP",
+  brands: [
+    {
+      name: "Titan",
+      logo: "/images/brands/titan.svg",
+      tagline: "Crafted Luxury, Edge & Smartwatches",
+      showInNav: true,
+    },
+    {
+      name: "Sonata",
+      logo: "/images/brands/sonata.svg",
+      tagline: "Everyday Classics, Poze & Festive",
+      showInNav: true,
+    },
+    {
+      name: "Fastrack",
+      logo: "/images/brands/fastrack.svg",
+      tagline: "Bold Street Edge & Adventure",
+      showInNav: true,
+    },
+  ],
+  categories: [
+    {
+      name: "Analog",
+      subtitle: "Classic & Dress",
+      image: "/images/banners/cat-analog.webp",
+    },
+    {
+      name: "Smart",
+      subtitle: "AMOLED & Calling",
+      image: "/images/banners/cat-smart.webp",
+    },
+    {
+      name: "Chronograph",
+      subtitle: "Precision Subdials",
+      image: "/images/banners/cat-chrono.jpg",
+    },
+    {
+      name: "Digital",
+      subtitle: "Active & Rugged",
+      image: "/images/banners/cat-digital.jpg",
+    },
+  ],
+  vibes: [
+    { name: "Elevated Casual", image: "/images/banners/vibe-casual.webp" },
+    { name: "Adventure", image: "/images/banners/vibe-adventure.jpg" },
+    { name: "Festive", image: "/images/banners/vibe-festive.webp" },
+    { name: "Minimalist", image: "/images/banners/vibe-minimal.webp" },
+    { name: "Sport", image: "/images/banners/cat-digital.jpg" },
+  ],
+  genders: ["Guys", "Girls", "Unisex"],
+  price_ranges: [
+    { id: "u1500", label: "Under ₹1,500", min: 0, max: 1500 },
+    { id: "1500_3500", label: "₹1,500 – ₹3,500", min: 1500, max: 3500 },
+    { id: "3500_7000", label: "₹3,500 – ₹7,000", min: 3500, max: 7000 },
+    { id: "7000plus", label: "₹7,000+", min: 7000, max: null },
+  ],
+  hero_slides: [
+    {
+      brand: "FASTRACK",
+      headline: "Groove & Hype",
+      tagline: "Bold street energy • Starting ₹1,295",
+      ctaLabel: "Shop Fastrack",
+      ctaHref: "/catalogue?brand=Fastrack",
+      image: "/images/banners/hero-fastrack.jpg",
+      darkText: false,
+    },
+    {
+      brand: "TITAN",
+      headline: "Edge & Maritime",
+      tagline: "Ultra-slim precision & chronographs • 24M Warranty",
+      ctaLabel: "Shop Titan",
+      ctaHref: "/catalogue?brand=Titan",
+      image: "/images/banners/hero-titan.webp",
+      darkText: true,
+    },
+    {
+      brand: "SONATA",
+      headline: "Poze & Utsav",
+      tagline: "Everyday minimal & festive gold classics • Starting ₹1,195",
+      ctaLabel: "Shop Sonata",
+      ctaHref: "/catalogue?brand=Sonata",
+      image: "/images/banners/hero-sonata.webp",
+      darkText: true,
+    },
+  ],
   updated_at: "2026-12-06T09:00:00.000Z",
 };
 

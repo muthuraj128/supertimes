@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 80" width="240" height="80">
+  <g>
+    <text x="16" y="49" fill="#0F172A" font-family="system-ui, -apple-system, sans-serif" font-size="27" font-weight="900" font-style="italic" letter-spacing="0.5">fastrack</text>
+    <path d="M188 22 C202 32, 214 30, 224 18 C216 38, 214 48, 226 62 C210 50, 198 48, 184 56 C194 42, 194 34, 188 22 Z" fill="#00A8C6" />
+  </g>
+</svg>

@@ -1,5 +1,5 @@
 -- SuperTimes Watch Boutique - Supabase Schema
--- Run this in your Supabase SQL Editor
+-- Run this in your Supabase SQL Editor (safe to re-run when upgrading)
 
 create extension if not exists pgcrypto;
 
@@ -8,9 +8,9 @@ create table if not exists public.watches (
   id uuid primary key default gen_random_uuid(),
   title text not null,
   sku text not null unique,
-  brand text not null check (brand in ('Titan', 'Sonata', 'Fastrack')),
-  category text not null check (category in ('Analog', 'Smart', 'Digital', 'Chronograph')),
-  gender text not null check (gender in ('Guys', 'Girls', 'Unisex')),
+  brand text not null,
+  category text not null default 'Analog',
+  gender text not null default 'Guys',
   vibe text not null default 'Elevated Casual',
   price integer not null check (price >= 0),
   mrp integer not null check (mrp >= 0),
@@ -31,7 +31,12 @@ create table if not exists public.watches (
   updated_at timestamptz not null default now()
 );
 
--- 2. Store & WhatsApp Settings Table (singleton row id = 1)
+-- Drop legacy fixed brand/category/gender checks if upgrading an existing database
+alter table public.watches drop constraint if exists watches_brand_check;
+alter table public.watches drop constraint if exists watches_category_check;
+alter table public.watches drop constraint if exists watches_gender_check;
+
+-- 2. Store, Navigation, Brand & Filter Settings Table (singleton row id = 1)
 create table if not exists public.store_settings (
   id integer primary key default 1 check (id = 1),
   shop_name text not null default 'SUPERTIMES',
@@ -39,10 +44,24 @@ create table if not exists public.store_settings (
   whatsapp_number text not null default '919876543210',
   store_address text not null default 'Main Market Road, Watch Plaza, Ground Floor',
   store_hours text not null default 'Mon – Sun • 10:00 AM – 9:00 PM',
-  promo_banner_text text not null default 'Authorized Dealer: Titan • Sonata • Fastrack | Instant WhatsApp Ordering • 100% Genuine Warranty',
-  marquee_text text not null default 'A WATCH FOR EVERY MOMENT • TITAN HERITAGE • SONATA EVERYDAY • FASTRACK EDGE • ORDER ON WHATSAPP',
+  promo_banner_text text not null default 'DISCOVER YOUR STYLE. EXPLORE OUR LATEST COLLECTIONS.',
+  marquee_text text not null default 'A WATCH FOR EVERY MOMENT  •  TITAN HERITAGE  •  SONATA EVERYDAY  •  FASTRACK EDGE  •  ORDER VIA WHATSAPP',
+  brands jsonb not null default '[]'::jsonb,
+  categories jsonb not null default '[]'::jsonb,
+  vibes jsonb not null default '[]'::jsonb,
+  genders jsonb not null default '["Guys","Girls","Unisex"]'::jsonb,
+  price_ranges jsonb not null default '[]'::jsonb,
+  hero_slides jsonb not null default '[]'::jsonb,
   updated_at timestamptz not null default now()
 );
+
+-- Safe column additions if upgrading an existing store_settings table
+alter table public.store_settings add column if not exists brands jsonb not null default '[]'::jsonb;
+alter table public.store_settings add column if not exists categories jsonb not null default '[]'::jsonb;
+alter table public.store_settings add column if not exists vibes jsonb not null default '[]'::jsonb;
+alter table public.store_settings add column if not exists genders jsonb not null default '["Guys","Girls","Unisex"]'::jsonb;
+alter table public.store_settings add column if not exists price_ranges jsonb not null default '[]'::jsonb;
+alter table public.store_settings add column if not exists hero_slides jsonb not null default '[]'::jsonb;
 
 -- 3. Auto-update updated_at trigger
 create or replace function public.set_updated_at()
@@ -67,7 +86,6 @@ create trigger trg_store_settings_updated_at
 alter table public.watches enable row level security;
 alter table public.store_settings enable row level security;
 
--- Public read access for the storefront catalogue
 drop policy if exists "Public can read watches" on public.watches;
 create policy "Public can read watches"
   on public.watches for select
@@ -78,7 +96,6 @@ create policy "Public can read store settings"
   on public.store_settings for select
   using (true);
 
--- Authenticated admin write policies (when using Supabase Auth)
 drop policy if exists "Authenticated users can insert watches" on public.watches;
 create policy "Authenticated users can insert watches"
   on public.watches for insert
@@ -103,7 +120,7 @@ create policy "Authenticated users can update settings"
   to authenticated
   using (true);
 
--- 5. Storage Bucket for Watch Images
+-- 5. Storage Bucket for Watch & Brand Images
 insert into storage.buckets (id, name, public)
 values ('watch-images', 'watch-images', true)
 on conflict (id) do nothing;

@@ -28,6 +28,12 @@ export async function POST() {
       store_hours: DEFAULT_SETTINGS.store_hours,
       promo_banner_text: DEFAULT_SETTINGS.promo_banner_text,
       marquee_text: DEFAULT_SETTINGS.marquee_text,
+      brands: DEFAULT_SETTINGS.brands,
+      categories: DEFAULT_SETTINGS.categories,
+      vibes: DEFAULT_SETTINGS.vibes,
+      genders: DEFAULT_SETTINGS.genders,
+      price_ranges: DEFAULT_SETTINGS.price_ranges,
+      hero_slides: DEFAULT_SETTINGS.hero_slides,
     });
 
     const rows = SEED_WATCHES.map(({ id: _id, created_at: _c, updated_at: _u, ...rest }) => {

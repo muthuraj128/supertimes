@@ -247,6 +247,38 @@ export async function deleteWatch(
   return true;
 }
 
+function normalizeSettings(raw?: Partial<StoreSettings> | null): StoreSettings {
+  const s = raw || {};
+  return {
+    ...DEFAULT_SETTINGS,
+    ...s,
+    brands:
+      Array.isArray(s.brands) && s.brands.length > 0
+        ? s.brands
+        : DEFAULT_SETTINGS.brands,
+    categories:
+      Array.isArray(s.categories) && s.categories.length > 0
+        ? s.categories
+        : DEFAULT_SETTINGS.categories,
+    vibes:
+      Array.isArray(s.vibes) && s.vibes.length > 0
+        ? s.vibes
+        : DEFAULT_SETTINGS.vibes,
+    genders:
+      Array.isArray(s.genders) && s.genders.length > 0
+        ? s.genders
+        : DEFAULT_SETTINGS.genders,
+    price_ranges:
+      Array.isArray(s.price_ranges) && s.price_ranges.length > 0
+        ? s.price_ranges
+        : DEFAULT_SETTINGS.price_ranges,
+    hero_slides:
+      Array.isArray(s.hero_slides) && s.hero_slides.length > 0
+        ? s.hero_slides
+        : DEFAULT_SETTINGS.hero_slides,
+  };
+}
+
 export async function getStoreSettings(): Promise<StoreSettings> {
   const supabase = getSupabasePublicClient();
   if (supabase) {
@@ -256,17 +288,14 @@ export async function getStoreSettings(): Promise<StoreSettings> {
       .eq("id", 1)
       .maybeSingle();
     if (!error && data) {
-      return {
-        ...DEFAULT_SETTINGS,
-        ...(data as StoreSettings),
-      };
+      return normalizeSettings(data as Partial<StoreSettings>);
     }
   }
 
   const db = readLocalDb();
   const { admin_passcode: _omit, ...publicSettings } = db.settings;
   void _omit;
-  return publicSettings;
+  return normalizeSettings(publicSettings);
 }
 
 export async function getConfiguredPasscode(): Promise<string> {
@@ -293,12 +322,12 @@ export async function updateStoreSettings(
     if (error) {
       throw new Error(error.message);
     }
-    return data as StoreSettings;
+    return normalizeSettings(data as Partial<StoreSettings>);
   }
 
   const db = readLocalDb();
   db.settings = {
-    ...db.settings,
+    ...normalizeSettings(db.settings),
     ...patch,
     id: 1,
     updated_at: new Date().toISOString(),
@@ -306,7 +335,7 @@ export async function updateStoreSettings(
   writeLocalDb(db);
   const { admin_passcode: _omit, ...publicSettings } = db.settings;
   void _omit;
-  return publicSettings;
+  return normalizeSettings(publicSettings);
 }
 
 export async function uploadWatchImage(

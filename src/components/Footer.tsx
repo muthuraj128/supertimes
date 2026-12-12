@@ -33,30 +33,16 @@ export function Footer() {
               Official Brands
             </h4>
             <ul className="space-y-3 text-base">
-              <li>
-                <Link
-                  href="/catalogue?brand=Titan"
-                  className="hover:text-[#5CE1E6] transition-colors"
-                >
-                  Titan Watches
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/catalogue?brand=Sonata"
-                  className="hover:text-[#5CE1E6] transition-colors"
-                >
-                  Sonata Watches
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/catalogue?brand=Fastrack"
-                  className="hover:text-[#5CE1E6] transition-colors"
-                >
-                  Fastrack Watches
-                </Link>
-              </li>
+              {settings.brands.map((b) => (
+                <li key={b.name}>
+                  <Link
+                    href={`/catalogue?brand=${encodeURIComponent(b.name)}`}
+                    className="hover:text-[#5CE1E6] transition-colors"
+                  >
+                    {b.name} Watches
+                  </Link>
+                </li>
+              ))}
               <li>
                 <Link
                   href="/catalogue"
@@ -108,7 +94,8 @@ export function Footer() {
         <div className="border-t border-slate-800/90">
           <div className="w-full max-w-[1160px] mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-sm text-slate-500">
             <p>
-              © {new Date().getFullYear()} {settings.shop_name}. Authorized Retailer for Titan, Sonata &amp; Fastrack.
+              © {new Date().getFullYear()} {settings.shop_name}. Authorized Retailer for{" "}
+              {settings.brands.map((b) => b.name).join(", ")}.
             </p>
             <Link
               href="/admin"

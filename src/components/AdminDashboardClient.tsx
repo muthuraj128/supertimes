@@ -8,6 +8,7 @@ import {
   Database,
   ExternalLink,
   ImagePlus,
+  Layers,
   LogOut,
   MessageCircle,
   Package,
@@ -21,6 +22,7 @@ import {
   Watch as WatchIcon,
   X,
 } from "lucide-react";
+import { AdminContentManager } from "@/components/AdminContentManager";
 import { useStore } from "@/context/StoreContext";
 import {
   formatINR,
@@ -78,7 +80,9 @@ export function AdminDashboardClient({
   const [watches, setWatches] = useState<Watch[]>(initialWatches);
   const [settings, setSettings] = useState<StoreSettings>(initialSettings);
   const [adminPasscode, setAdminPasscode] = useState("");
-  const [activeTab, setActiveTab] = useState<"watches" | "settings">("watches");
+  const [activeTab, setActiveTab] = useState<
+    "watches" | "content" | "settings"
+  >("watches");
 
   const [search, setSearch] = useState("");
   const [brandFilter, setBrandFilter] = useState<string>("All");
@@ -114,17 +118,35 @@ export function AdminDashboardClient({
     });
   }, [watches, brandFilter, search]);
 
+  const brandNames = useMemo(
+    () => settings.brands.map((b) => b.name),
+    [settings.brands]
+  );
+
   const stats = {
     total: watches.length,
     inStock: watches.filter((w) => w.in_stock).length,
-    titan: watches.filter((w) => w.brand === "Titan").length,
-    sonata: watches.filter((w) => w.brand === "Sonata").length,
-    fastrack: watches.filter((w) => w.brand === "Fastrack").length,
+    brandSummary: brandNames
+      .map(
+        (name) =>
+          `${name} (${
+            watches.filter(
+              (w) => w.brand.toLowerCase() === name.toLowerCase()
+            ).length
+          })`
+      )
+      .join(" • "),
   };
 
   const openAddModal = () => {
     setEditingId(null);
-    setForm(EMPTY_FORM);
+    setForm({
+      ...EMPTY_FORM,
+      brand: settings.brands[0]?.name || "Fastrack",
+      category: settings.categories[0]?.name || "Analog",
+      gender: settings.genders[0] || "Guys",
+      vibe: settings.vibes[0]?.name || "Elevated Casual",
+    });
     setErrorMsg(null);
     setModalOpen(true);
   };
@@ -284,26 +306,16 @@ export function AdminDashboardClient({
     }
   };
 
-  const handleSaveSettings = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const saveSettingsPatch = async (
+    patch: Partial<StoreSettings>,
+    message = "Settings saved!"
+  ) => {
     setSaving(true);
     try {
-      const payload: Partial<StoreSettings> = {
-        shop_name: settings.shop_name,
-        tagline: settings.tagline,
-        whatsapp_number: settings.whatsapp_number,
-        store_address: settings.store_address,
-        store_hours: settings.store_hours,
-        promo_banner_text: settings.promo_banner_text,
-        marquee_text: settings.marquee_text,
-      };
-      if (adminPasscode.trim()) {
-        payload.admin_passcode = adminPasscode.trim();
-      }
       const res = await fetch("/api/settings", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
+        body: JSON.stringify(patch),
       });
       const data = (await res.json()) as {
         settings?: StoreSettings;
@@ -312,8 +324,7 @@ export function AdminDashboardClient({
       if (res.ok && data.settings) {
         setSettings(data.settings);
         setGlobalSettings(data.settings);
-        setAdminPasscode("");
-        notify("Store & WhatsApp settings saved!");
+        notify(message);
         router.refresh();
       } else {
         setErrorMsg(data.error || "Failed to save settings");
@@ -321,6 +332,24 @@ export function AdminDashboardClient({
     } finally {
       setSaving(false);
     }
+  };
+
+  const handleSaveSettings = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const payload: Partial<StoreSettings> = {
+      shop_name: settings.shop_name,
+      tagline: settings.tagline,
+      whatsapp_number: settings.whatsapp_number,
+      store_address: settings.store_address,
+      store_hours: settings.store_hours,
+      promo_banner_text: settings.promo_banner_text,
+      marquee_text: settings.marquee_text,
+    };
+    if (adminPasscode.trim()) {
+      payload.admin_passcode = adminPasscode.trim();
+    }
+    await saveSettingsPatch(payload, "Store & WhatsApp settings saved!");
+    setAdminPasscode("");
   };
 
   const handleSeedSampleData = async () => {
@@ -422,11 +451,10 @@ export function AdminDashboardClient({
         </div>
         <div className="p-5 rounded-2xl border border-slate-200 bg-white">
           <p className="text-xs font-bold text-slate-500 uppercase tracking-wider">
-            Brand Mix
+            Brand Mix ({brandNames.length})
           </p>
-          <p className="text-sm sm:text-base font-extrabold text-slate-950 mt-2">
-            Titan ({stats.titan}) • Sonata ({stats.sonata}) • Fastrack (
-            {stats.fastrack})
+          <p className="text-sm font-extrabold text-slate-950 mt-2 line-clamp-2">
+            {stats.brandSummary || "No brands"}
           </p>
         </div>
         <div className="p-5 rounded-2xl border border-slate-200 bg-white">
@@ -460,11 +488,11 @@ export function AdminDashboardClient({
       </div>
 
       {/* Tabs */}
-      <div className="flex items-center gap-4 mt-8 border-b border-slate-200">
+      <div className="flex items-center gap-3 overflow-x-auto no-scrollbar mt-8 border-b border-slate-200">
         <button
           type="button"
           onClick={() => setActiveTab("watches")}
-          className={`px-4 py-3 text-sm font-bold inline-flex items-center gap-2 border-b-2 transition-colors ${
+          className={`px-4 py-3 text-sm font-bold inline-flex items-center gap-2 border-b-2 transition-colors shrink-0 ${
             activeTab === "watches"
               ? "border-[#00A8C6] text-slate-950"
               : "border-transparent text-slate-500 hover:text-slate-900"
@@ -475,8 +503,20 @@ export function AdminDashboardClient({
         </button>
         <button
           type="button"
+          onClick={() => setActiveTab("content")}
+          className={`px-4 py-3 text-sm font-bold inline-flex items-center gap-2 border-b-2 transition-colors shrink-0 ${
+            activeTab === "content"
+              ? "border-[#00A8C6] text-slate-950"
+              : "border-transparent text-slate-500 hover:text-slate-900"
+          }`}
+        >
+          <Layers className="w-4 h-4" />
+          Brands, Filters &amp; Home
+        </button>
+        <button
+          type="button"
           onClick={() => setActiveTab("settings")}
-          className={`px-4 py-3 text-sm font-bold inline-flex items-center gap-2 border-b-2 transition-colors ${
+          className={`px-4 py-3 text-sm font-bold inline-flex items-center gap-2 border-b-2 transition-colors shrink-0 ${
             activeTab === "settings"
               ? "border-[#00A8C6] text-slate-950"
               : "border-transparent text-slate-500 hover:text-slate-900"
@@ -492,7 +532,7 @@ export function AdminDashboardClient({
           {/* Toolbar */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
             <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
-              {["All", "Titan", "Sonata", "Fastrack"].map((b) => (
+              {["All", ...brandNames].map((b) => (
                 <button
                   key={b}
                   type="button"
@@ -649,6 +689,15 @@ export function AdminDashboardClient({
             </div>
           </div>
         </div>
+      ) : activeTab === "content" ? (
+        <AdminContentManager
+          settings={settings}
+          setSettings={setSettings}
+          onSave={(patch) =>
+            saveSettingsPatch(patch, "Brands, filters & home content updated across the site!")
+          }
+          saving={saving}
+        />
       ) : (
         /* Store & WhatsApp Settings Tab */
         <form
@@ -874,9 +923,16 @@ export function AdminDashboardClient({
                     }
                     className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl bg-white outline-none focus:border-[#00A8C6]"
                   >
-                    <option value="Titan">Titan</option>
-                    <option value="Sonata">Sonata</option>
-                    <option value="Fastrack">Fastrack</option>
+                    {Array.from(
+                      new Set([
+                        ...settings.brands.map((b) => b.name),
+                        ...(form.brand ? [form.brand] : []),
+                      ])
+                    ).map((b) => (
+                      <option key={b} value={b}>
+                        {b}
+                      </option>
+                    ))}
                   </select>
                 </div>
 
@@ -894,16 +950,22 @@ export function AdminDashboardClient({
                     }
                     className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl bg-white outline-none focus:border-[#00A8C6]"
                   >
-                    <option value="Analog">Analog</option>
-                    <option value="Smart">Smart</option>
-                    <option value="Chronograph">Chronograph</option>
-                    <option value="Digital">Digital</option>
+                    {Array.from(
+                      new Set([
+                        ...settings.categories.map((c) => c.name),
+                        ...(form.category ? [form.category] : []),
+                      ])
+                    ).map((c) => (
+                      <option key={c} value={c}>
+                        {c}
+                      </option>
+                    ))}
                   </select>
                 </div>
 
                 <div>
                   <label className="block text-xs font-bold uppercase text-slate-700 mb-1.5">
-                    Wearer / Gender
+                    Wearer / Style
                   </label>
                   <select
                     value={form.gender}
@@ -915,9 +977,16 @@ export function AdminDashboardClient({
                     }
                     className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl bg-white outline-none focus:border-[#00A8C6]"
                   >
-                    <option value="Guys">Guys</option>
-                    <option value="Girls">Girls</option>
-                    <option value="Unisex">Unisex</option>
+                    {Array.from(
+                      new Set([
+                        ...settings.genders,
+                        ...(form.gender ? [form.gender] : []),
+                      ])
+                    ).map((g) => (
+                      <option key={g} value={g}>
+                        {g}
+                      </option>
+                    ))}
                   </select>
                 </div>
 
@@ -966,11 +1035,16 @@ export function AdminDashboardClient({
                     }
                     className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl bg-white outline-none focus:border-[#00A8C6]"
                   >
-                    <option value="Elevated Casual">Elevated Casual</option>
-                    <option value="Adventure">Adventure</option>
-                    <option value="Minimalist">Minimalist</option>
-                    <option value="Festive">Festive</option>
-                    <option value="Sport">Sport</option>
+                    {Array.from(
+                      new Set([
+                        ...settings.vibes.map((v) => v.name),
+                        ...(form.vibe ? [form.vibe] : []),
+                      ])
+                    ).map((v) => (
+                      <option key={v} value={v}>
+                        {v}
+                      </option>
+                    ))}
                   </select>
                 </div>
 
