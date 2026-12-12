@@ -234,15 +234,15 @@ export function HomeClient({ watches }: { watches: Watch[] }) {
                 href={`/catalogue?brand=${encodeURIComponent(brand.name)}`}
                 className="group rounded-2xl border border-slate-200 bg-white hover:border-[#00A8C6] hover:shadow-lg p-5 flex flex-col justify-between transition-all"
               >
-                <div className="h-16 rounded-xl bg-[#F8FCFD] border border-slate-100 flex items-center justify-center px-4 overflow-hidden">
+                <div className="h-28 sm:h-32 rounded-xl bg-[#F8FCFD] border border-slate-100 flex items-center justify-center p-3 sm:p-4 overflow-hidden">
                   {brand.logo ? (
                     <img
                       src={brand.logo}
                       alt={`${brand.name} logo`}
-                      className="max-h-11 w-auto max-w-full object-contain group-hover:scale-105 transition-transform duration-300"
+                      className="h-full w-full max-h-24 sm:max-h-28 object-contain group-hover:scale-105 transition-transform duration-300"
                     />
                   ) : (
-                    <span className="font-brand text-xl font-black tracking-widest uppercase text-slate-950 group-hover:text-[#00A8C6] transition-colors">
+                    <span className="font-brand text-2xl sm:text-3xl font-black tracking-widest uppercase text-slate-950 group-hover:text-[#00A8C6] transition-colors">
                       {brand.name}
                     </span>
                   )}
