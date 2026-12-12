@@ -338,18 +338,49 @@ export async function updateStoreSettings(
   return normalizeSettings(publicSettings);
 }
 
+function buildUploadFileName(originalName: string): string {
+  const ext = path.extname(originalName).toLowerCase() || ".jpg";
+  const safeBase =
+    path
+      .basename(originalName, ext)
+      .replace(/[^a-zA-Z0-9_-]/g, "-")
+      .slice(0, 40) || "image";
+  return `${Date.now()}-${safeBase}${ext}`;
+}
+
+export async function createWatchImageUploadUrl(
+  originalName: string,
+  accessToken?: string
+): Promise<{ signedUrl: string; publicUrl: string } | null> {
+  const supabase = getSupabaseAdminClient(accessToken);
+  if (!supabase) return null;
+
+  const fileName = buildUploadFileName(originalName);
+  const { data: signedData, error } = await supabase.storage
+    .from("watch-images")
+    .createSignedUploadUrl(fileName);
+
+  if (error || !signedData?.signedUrl) {
+    throw new Error(error?.message || "Could not create signed upload URL");
+  }
+
+  const { data: pubData } = supabase.storage
+    .from("watch-images")
+    .getPublicUrl(fileName);
+
+  return {
+    signedUrl: signedData.signedUrl,
+    publicUrl: pubData.publicUrl,
+  };
+}
+
 export async function uploadWatchImage(
   fileBuffer: Buffer,
   originalName: string,
   contentType: string,
   accessToken?: string
 ): Promise<string> {
-  const ext = path.extname(originalName).toLowerCase() || ".jpg";
-  const safeBase = path
-    .basename(originalName, ext)
-    .replace(/[^a-zA-Z0-9_-]/g, "-")
-    .slice(0, 40);
-  const fileName = `${Date.now()}-${safeBase}${ext}`;
+  const fileName = buildUploadFileName(originalName);
 
   const supabase = getSupabaseAdminClient(accessToken);
   if (supabase) {

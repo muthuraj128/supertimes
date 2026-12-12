@@ -19,6 +19,7 @@ import type {
   StoreSettings,
   VibeConfig,
 } from "@/types/watch";
+import { uploadImageFile } from "@/lib/upload-client";
 
 interface AdminContentManagerProps {
   settings: StoreSettings;
@@ -76,17 +77,10 @@ export function AdminContentManager({
     setUploadingKey(key);
     setUploadErr(null);
     try {
-      const fd = new FormData();
-      fd.append("file", file);
-      const res = await fetch("/api/upload", { method: "POST", body: fd });
-      const data = (await res.json()) as { url?: string; error?: string };
-      if (!res.ok || !data.url) {
-        setUploadErr(data.error || "Image upload failed");
-        return;
-      }
-      onUrl(data.url);
-    } catch {
-      setUploadErr("Upload failed");
+      const url = await uploadImageFile(file);
+      onUrl(url);
+    } catch (err) {
+      setUploadErr(err instanceof Error ? err.message : "Upload failed");
     } finally {
       setUploadingKey(null);
     }

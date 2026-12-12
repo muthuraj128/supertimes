@@ -24,6 +24,7 @@ import {
 } from "lucide-react";
 import { AdminContentManager } from "@/components/AdminContentManager";
 import { useStore } from "@/context/StoreContext";
+import { uploadImageFile } from "@/lib/upload-client";
 import {
   formatINR,
   getDiscountPercent,
@@ -186,20 +187,13 @@ export function AdminDashboardClient({
     setUploading(true);
     setErrorMsg(null);
     try {
-      const fd = new FormData();
-      fd.append("file", file);
-      const res = await fetch("/api/upload", { method: "POST", body: fd });
-      const data = (await res.json()) as { url?: string; error?: string };
-      if (!res.ok || !data.url) {
-        setErrorMsg(data.error || "Image upload failed");
-        return;
-      }
+      const url = await uploadImageFile(file);
       setForm((prev) => ({
         ...prev,
-        images: [...prev.images, data.url!],
+        images: [...prev.images, url],
       }));
-    } catch {
-      setErrorMsg("Upload failed");
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : "Upload failed");
     } finally {
       setUploading(false);
       e.target.value = "";
